@@ -1,5 +1,5 @@
-const CACHE = "name-atlas-pwa-v6";
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./banner.png"];
+const CACHE = "name-atlas-pwa-v7";
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./banner.png", "./icons.js", "./data.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
