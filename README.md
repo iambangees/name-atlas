@@ -14,14 +14,24 @@ Or discover instead of searching: filter by origin family, typically male/female
 
 ## How it works
 
-One static page (`site/index.html`) plus a curated dataset (`site/data.js`, 1001 names and growing: Nigerian — Yoruba, Igbo, Hausa and more — Arabic, European classics, the full Akan day-name week, and names from Asia, Africa and beyond). No backend, no tracking, no accounts. Search runs entirely in the visitor's browser — and it's forgiving: 285 spelling variants and pet forms (Mohammed, Liz, Femi…) resolve to their canonical entry, foreign forms find their home name (Ebubekir → Abubakar, Yakubu → Jacob), and near-miss typos get closest-match suggestions instead of a dead end.
+One static page (`site/index.html`) plus a curated dataset (`site/data.js`, 1001 names and growing: Nigerian — Yoruba, Igbo, Hausa and more — Arabic, European classics, the full Akan day-name week, and names from Asia, Africa and beyond). No backend, no tracking, no accounts. Search runs entirely in the visitor's browser — and it's forgiving: 285 spelling variants and pet forms (Mohammed, Liz, Femi…) resolve to their canonical entry, foreign forms find their home name (Yakubu → Jacob), and near-miss typos get closest-match suggestions instead of a dead end.
 
-Names not in the atlas yet get an honest "not here yet" with close matches — the atlas grows name by name, and entries are added only when the etymology is solid.
+## Limits
 
-## Live
+Names not in the atlas yet get an honest "not here yet" with close matches — the atlas grows name by name, and entries are added only when the etymology is solid. Meanings are traditional etymologies; some names carry more than one story.
 
-Published with GitHub Pages from this repo's `gh-pages` branch (the `site/` folder).
+## Run locally
+
+```bash
+git clone https://github.com/iambangees/name-atlas.git
+cd name-atlas
+python3 -m http.server 8000 --directory site
+```
+
+Then open <http://localhost:8000>. No build step or dependencies. The live site is published with GitHub Pages from the `gh-pages` branch (the `site/` folder).
 
 ## Growing it
 
 To add a name, append an entry to `site/data.js` with: `name`, `meaning`, `origin`, `gender` (M/F/U), `say`, `forms` (language → form), and `sounds` (only where the cross-language note is genuinely solid — no invented meanings).
+
+Built by Bangees.
