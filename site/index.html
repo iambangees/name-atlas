@@ -102,6 +102,51 @@
   @media (min-width:700px){.wrap{max-width:880px;padding:36px 24px 64px}h1{font-size:clamp(36px,4.5vw,44px)}.tag{max-width:72ch;font-size:17px}.hero-img{max-width:860px;margin-inline:auto}.forms{grid-template-columns:repeat(3,1fr)}.meaning{max-width:72ch}}
   @media (min-width:1024px){.wrap{max-width:1120px}.forms{grid-template-columns:repeat(4,1fr)}.card{padding:28px}.card h2{font-size:48px}.search,.row,.chips,.az{max-width:900px}}
   @media (max-width:520px){.wrap{padding:20px 12px 44px}.card,.notfound,.azlist{padding:18px 16px}.share button{flex:1 1 150px}}
+
+  /* Discovery depth: filters, favourites, shortlist compare */
+  .discover{margin-top:26px;background:linear-gradient(165deg,rgba(255,255,255,.045),rgba(255,255,255,0) 55%),var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.38)}
+  .discover h2{margin:0 0 4px;font-size:21px;display:flex;align-items:center;gap:9px}
+  .discover h2 .ic{color:var(--accent)}
+  .discover .sub{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 14px}
+  .preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .preset-row .chip[aria-pressed="true"]{background:var(--accent);color:#191104;border-color:var(--accent);font-weight:700}
+  .preset-row .chip small{opacity:.75;font-size:12px}
+  .filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .filter-grid label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+  .filter-grid select{width:100%;background:#0c0f16;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 10px;font-size:15px;min-height:46px}
+  .filter-grid select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,180,84,.25)}
+  .toggle-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .toggle-row .chip[aria-pressed="true"]{background:rgba(94,200,192,.16);color:var(--accent2);border-color:var(--accent2);font-weight:700}
+  .discover-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .discover-count{color:var(--muted);font-size:14px;margin-right:auto}
+  .discover-count b{color:var(--text)}
+  .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}
+  .result{position:relative;text-align:left;background:#141a26;border:1px solid var(--line);border-radius:13px;padding:14px 42px 13px 14px;color:var(--text);cursor:pointer;font-weight:400;transition:border-color .15s,transform .15s;display:block;width:100%}
+  .result:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .result .r-name{font-size:19px;font-weight:700;display:block}
+  .result .r-origin{color:var(--accent2);font-size:12.5px;display:block;margin:2px 0 6px}
+  .result .r-meaning{color:var(--muted);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .fav-btn{position:absolute;top:8px;right:8px;width:36px;height:36px;min-height:36px;padding:0;display:grid;place-items:center;background:transparent;border:1px solid transparent;border-radius:10px;color:var(--muted)}
+  .fav-btn:hover{color:#ff7d9c;box-shadow:none;border-color:var(--line)}
+  .fav-btn[aria-pressed="true"]{color:#ff7d9c}
+  .empty{margin-top:16px;border:1px dashed var(--line);border-radius:13px;padding:22px;text-align:center;color:var(--muted);line-height:1.6}
+  .empty .nf-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(255,180,84,.14);color:var(--accent);margin:0 auto 10px}
+  .shortlist{margin-top:22px;display:none;background:linear-gradient(165deg,rgba(255,125,156,.07),rgba(255,255,255,0) 55%),var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.38)}
+  .shortlist.show{display:block;animation:rise .35s ease both}
+  .shortlist h2{margin:0 0 4px;font-size:21px;display:flex;align-items:center;gap:9px}
+  .shortlist h2 .ic{color:#ff7d9c}
+  .shortlist .sub{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 14px}
+  .compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .compare .col{background:#141a26;border:1px solid var(--line);border-radius:13px;padding:16px;position:relative}
+  .compare h3{margin:0 26px 2px 0;font-size:23px;text-transform:none;letter-spacing:0;color:var(--text)}
+  .compare .c-say{color:var(--accent2);font-size:13.5px;margin-bottom:10px}
+  .compare dl{margin:0;font-size:14px;line-height:1.55}
+  .compare dt{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;margin-top:10px}
+  .compare dd{margin:2px 0 0}
+  .compare .open-link{margin-top:12px;background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600;padding:9px 13px;min-height:40px}
+  .shortlist-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .card .fav-main[aria-pressed="true"]{color:#ff7d9c;border-color:#ff7d9c}
+  @media (max-width:520px){.discover,.shortlist{padding:18px 14px}.results{grid-template-columns:1fr 1fr}.result{padding:12px 38px 11px 12px}.result .r-name{font-size:17px}}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -131,6 +176,49 @@
     <div class="names" id="azNames"></div>
   </div>
 
+  <section class="discover" id="discover" aria-label="Discover names">
+    <h2><span data-icon="sliders" data-icon-size="21"></span>Discover names</h2>
+    <p class="sub">Filter the atlas by origin, length and more, heart the ones you love, then compare your shortlist side by side. Counts are names in this atlas — not popularity rankings.</p>
+    <div class="preset-row" id="presetRow"></div>
+    <div class="filter-grid">
+      <div><label for="fFamily">Origin family</label><select id="fFamily"></select></div>
+      <div><label for="fGender">Typically</label><select id="fGender">
+        <option value="any">Any</option><option value="F">Female</option><option value="M">Male</option><option value="U">Unisex</option>
+      </select></div>
+      <div><label for="fLength">Length</label><select id="fLength">
+        <option value="any">Any length</option><option value="short">Short — 4 letters or fewer</option><option value="medium">Medium — 5–6 letters</option><option value="long">Long — 7+ letters</option>
+      </select></div>
+      <div><label for="fLetter">Starts with</label><select id="fLetter"></select></div>
+      <div><label for="fSort">Sort by</label><select id="fSort">
+        <option value="az">A to Z</option><option value="shortest">Shortest first</option><option value="longest">Longest first</option><option value="world">Most world forms</option>
+      </select></div>
+    </div>
+    <div class="toggle-row">
+      <button class="chip" id="tWorld" aria-pressed="false"><span data-icon="globe" data-icon-size="14"></span>Has world forms</button>
+      <button class="chip" id="tStory" aria-pressed="false"><span data-icon="wave" data-icon-size="14"></span>Has a world story</button>
+    </div>
+    <div class="discover-actions">
+      <span class="discover-count" id="discoverCount"></span>
+      <button class="ghost" id="btnSurpriseFiltered"><span data-icon="dice" data-icon-size="17"></span>Surprise me from these</button>
+      <button class="ghost" id="btnResetFilters"><span data-icon="x" data-icon-size="16"></span>Reset filters</button>
+    </div>
+    <div class="results" id="results"></div>
+    <div class="empty" id="resultsEmpty" style="display:none"></div>
+    <div class="discover-actions" id="moreRow" style="display:none">
+      <button class="ghost" id="btnMore"><span data-icon="layers" data-icon-size="16"></span><span id="btnMoreTxt">Show more</span></button>
+    </div>
+  </section>
+
+  <section class="shortlist" id="shortlist" aria-label="Your shortlist">
+    <h2><span data-icon="columns" data-icon-size="21"></span>Your shortlist <span id="shortlistCount"></span></h2>
+    <p class="sub">Heart any name to add it here. Saved on this device only — copy the link to share the list itself.</p>
+    <div class="compare" id="compare"></div>
+    <div class="shortlist-actions">
+      <button id="btnCopyShortlist"><span data-icon="link" data-icon-size="17"></span><span id="btnCopyShortlistTxt">Copy shortlist link</span></button>
+      <button class="ghost" id="btnClearShortlist"><span data-icon="trash" data-icon-size="16"></span>Clear shortlist</button>
+    </div>
+  </section>
+
   <div class="card" id="card">
     <h2 id="nName"></h2>
     <div class="say" id="nSay"></div>
@@ -145,6 +233,7 @@
       <div class="sounds" id="nSounds"></div>
     </div>
     <div class="share">
+      <button class="ghost fav-main" id="btnFav" aria-pressed="false"><span id="btnFavIc"></span><span id="btnFavTxt">Add to shortlist</span></button>
       <button id="btnCopy"><span data-icon="link" data-icon-size="17"></span><span id="btnCopyTxt">Copy link to this name</span></button>
       <button class="ghost" id="btnCard"><span data-icon="image" data-icon-size="17"></span>Download name card (image)</button>
     </div>
@@ -156,6 +245,7 @@
 </div>
 
 <script src="icons.js"></script>
+<script src="helpers.js"></script>
 <script src="data.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -235,6 +325,7 @@ function show(raw) {
   history.replaceState(null, "", "?name=" + encodeURIComponent(n.name));
   $("card").scrollIntoView({ behavior: "smooth", block: "start" });
   current = n;
+  syncFavButton();
 }
 
 let current = null;
@@ -286,6 +377,150 @@ $("btnCard").onclick = () => {
   g.fillText("Name Atlas — every name has a world tour", 70, 585);
   const a = document.createElement("a"); a.download = n.name.toLowerCase() + "-name-card.png"; a.href = cv.toDataURL("image/png"); a.click();
 };
+
+/* ---- Discovery: filters, presets, favourites, shortlist compare ----
+   Pure logic lives in helpers.js (unit-tested); this is DOM wiring only.
+   Favourites persist in localStorage on this device; a shared
+   ?shortlist= link replaces them for that visit's starting list. */
+const H = AtlasHelpers;
+const FAV_KEY = "name-atlas-favourites";
+let favourites = [];
+try { favourites = (JSON.parse(localStorage.getItem(FAV_KEY) || "[]") || []).filter(n => byName.has(norm(n))).map(n => byName.get(norm(n)).name); } catch (e) { favourites = []; }
+const sharedShortlist = H.parseShortlist(new URLSearchParams(location.search).get("shortlist"), NAMES);
+if (sharedShortlist.length) favourites = sharedShortlist;
+
+function saveFavourites() { try { localStorage.setItem(FAV_KEY, JSON.stringify(favourites)); } catch (e) {} }
+function isFav(name) { return favourites.indexOf(name) !== -1; }
+function toggleFav(name) {
+  favourites = H.toggleFavourite(favourites, name);
+  saveFavourites(); renderShortlist(); syncFavButton(); syncResultHearts();
+}
+function syncFavButton() {
+  if (!current) return;
+  const on = isFav(current.name);
+  $("btnFav").setAttribute("aria-pressed", on ? "true" : "false");
+  $("btnFavIc").innerHTML = IC.icon(on ? "heartFill" : "heart", 17);
+  $("btnFavTxt").textContent = on ? "In your shortlist" : "Add to shortlist";
+}
+$("btnFav").onclick = () => { if (current) toggleFav(current.name); };
+
+const filters = { family: "any", gender: "any", length: "any", letter: "any", worldOnly: false, storyOnly: false };
+let sortMode = "az", shownCount = 60, activePreset = null;
+
+$("fFamily").innerHTML = `<option value="any">Any origin (${NAMES.length} names)</option>` +
+  H.familyCounts(NAMES).map(f => `<option value="${esc(f.family)}">${esc(f.family)} (${f.count})</option>`).join("");
+$("fLetter").innerHTML = `<option value="any">Any letter</option>` +
+  AZ.map(L => `<option value="${L}" ${byLetter[L] ? "" : "disabled"}>${L}${byLetter[L] ? " (" + byLetter[L].length + ")" : ""}</option>`).join("");
+
+$("presetRow").innerHTML = H.PRESETS.map(p => {
+  const count = H.filterNames(NAMES, p.filters).length;
+  return `<button class="chip" data-preset="${p.id}" aria-pressed="false">${IC.icon(p.icon, 14)}${p.label} <small>${count}</small></button>`;
+}).join("");
+$("presetRow").querySelectorAll("[data-preset]").forEach(btn => btn.onclick = () => {
+  const preset = H.PRESETS.find(p => p.id === btn.dataset.preset);
+  if (activePreset === preset.id) { resetFilters(); return; }
+  resetFilterValues();
+  Object.assign(filters, preset.filters);
+  if (preset.sort) sortMode = preset.sort;
+  activePreset = preset.id;
+  syncFilterControls(); renderResults();
+});
+
+function resetFilterValues() {
+  filters.family = "any"; filters.gender = "any"; filters.length = "any"; filters.letter = "any";
+  filters.worldOnly = false; filters.storyOnly = false; sortMode = "az"; activePreset = null;
+}
+function resetFilters() { resetFilterValues(); syncFilterControls(); renderResults(); }
+function syncFilterControls() {
+  $("fFamily").value = filters.family; $("fGender").value = filters.gender;
+  $("fLength").value = filters.length; $("fLetter").value = filters.letter; $("fSort").value = sortMode;
+  $("tWorld").setAttribute("aria-pressed", filters.worldOnly ? "true" : "false");
+  $("tStory").setAttribute("aria-pressed", filters.storyOnly ? "true" : "false");
+  $("presetRow").querySelectorAll("[data-preset]").forEach(b => b.setAttribute("aria-pressed", b.dataset.preset === activePreset ? "true" : "false"));
+}
+function manualFilterChange() { activePreset = null; syncFilterControls(); renderResults(); }
+$("fFamily").onchange = () => { filters.family = $("fFamily").value; manualFilterChange(); };
+$("fGender").onchange = () => { filters.gender = $("fGender").value; manualFilterChange(); };
+$("fLength").onchange = () => { filters.length = $("fLength").value; manualFilterChange(); };
+$("fLetter").onchange = () => { filters.letter = $("fLetter").value; manualFilterChange(); };
+$("fSort").onchange = () => { sortMode = $("fSort").value; manualFilterChange(); };
+$("tWorld").onclick = () => { filters.worldOnly = !filters.worldOnly; manualFilterChange(); };
+$("tStory").onclick = () => { filters.storyOnly = !filters.storyOnly; manualFilterChange(); };
+$("btnResetFilters").onclick = resetFilters;
+$("btnMore").onclick = () => { shownCount += 60; renderResults(true); };
+
+function currentResults() { return H.sortNames(H.filterNames(NAMES, filters), sortMode); }
+function renderResults(keepShown) {
+  if (!keepShown) shownCount = 60;
+  const list = currentResults();
+  $("discoverCount").innerHTML = `<b>${list.length}</b> of ${NAMES.length} names match`;
+  const page = list.slice(0, shownCount);
+  $("results").innerHTML = page.map(n => `
+    <div class="result" role="button" tabindex="0" data-open="${esc(n.name)}" aria-label="Open ${esc(n.name)}">
+      <span class="r-name">${esc(n.name)}</span>
+      <span class="r-origin">${esc(n.origin)} · ${n.name.length} letters</span>
+      <span class="r-meaning">${esc(n.meaning)}</span>
+      <button class="fav-btn" data-fav="${esc(n.name)}" aria-pressed="${isFav(n.name)}" aria-label="${isFav(n.name) ? "Remove" : "Add"} ${esc(n.name)} ${isFav(n.name) ? "from" : "to"} shortlist">${IC.icon(isFav(n.name) ? "heartFill" : "heart", 19)}</button>
+    </div>`).join("");
+  $("results").querySelectorAll("[data-open]").forEach(el => {
+    el.onclick = (e) => { if (!e.target.closest("[data-fav]")) { $("q").value = el.dataset.open; show(el.dataset.open); } };
+    el.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("[data-fav]")) { e.preventDefault(); $("q").value = el.dataset.open; show(el.dataset.open); } };
+  });
+  $("results").querySelectorAll("[data-fav]").forEach(btn => btn.onclick = (e) => { e.stopPropagation(); toggleFav(btn.dataset.fav); });
+  const empty = list.length === 0;
+  $("resultsEmpty").style.display = empty ? "block" : "none";
+  if (empty) $("resultsEmpty").innerHTML = `<span class="nf-ic">${IC.icon("compass", 24)}</span>No names in the atlas match that mix yet.<br>Try loosening one filter — the atlas only lists names it can source.`;
+  $("moreRow").style.display = list.length > shownCount ? "flex" : "none";
+  if (list.length > shownCount) $("btnMoreTxt").textContent = `Show more (${list.length - shownCount} remaining)`;
+}
+function syncResultHearts() {
+  $("results").querySelectorAll("[data-fav]").forEach(btn => {
+    const on = isFav(btn.dataset.fav);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", (on ? "Remove " : "Add ") + btn.dataset.fav + (on ? " from" : " to") + " shortlist");
+    btn.innerHTML = IC.icon(on ? "heartFill" : "heart", 19);
+  });
+}
+$("btnSurpriseFiltered").onclick = () => {
+  const list = currentResults();
+  if (!list.length) return;
+  const n = list[Math.floor(Math.random() * list.length)];
+  $("q").value = n.name; show(n.name);
+};
+
+function renderShortlist() {
+  const panel = $("shortlist");
+  if (!favourites.length) { panel.classList.remove("show"); panel.style.display = "none"; return; }
+  panel.style.display = "block"; panel.classList.add("show");
+  $("shortlistCount").textContent = `(${favourites.length})`;
+  $("compare").innerHTML = favourites.map(name => {
+    const n = byName.get(norm(name)); if (!n) return "";
+    const forms = Object.entries(n.forms || {});
+    return `<div class="col">
+      <button class="fav-btn" data-unfav="${esc(n.name)}" aria-label="Remove ${esc(n.name)} from shortlist">${IC.icon("x", 17)}</button>
+      <h3>${esc(n.name)}</h3>
+      <div class="c-say">say it: ${esc(n.say)}</div>
+      <dl>
+        <dt>Meaning</dt><dd>${esc(n.meaning)}</dd>
+        <dt>Origin</dt><dd>${esc(n.origin)}</dd>
+        <dt>Typically</dt><dd>${n.gender === "M" ? "Male" : n.gender === "F" ? "Female" : "Unisex"} · ${n.name.length} letters</dd>
+        <dt>Around the world</dt><dd>${forms.length ? forms.map(([l, f]) => `${esc(f)} (${esc(l)})`).join(", ") : "No other-language forms in the atlas yet"}</dd>
+      </dl>
+      <button class="open-link" data-open-name="${esc(n.name)}">${IC.icon("bookOpen", 15)}Open full entry</button>
+    </div>`;
+  }).join("");
+  $("compare").querySelectorAll("[data-unfav]").forEach(b => b.onclick = () => toggleFav(b.dataset.unfav));
+  $("compare").querySelectorAll("[data-open-name]").forEach(b => b.onclick = () => { $("q").value = b.dataset.openName; show(b.dataset.openName); });
+}
+$("btnClearShortlist").onclick = () => { favourites = []; saveFavourites(); renderShortlist(); syncFavButton(); syncResultHearts(); };
+$("btnCopyShortlist").onclick = async () => {
+  if (!favourites.length) return;
+  const url = location.origin + location.pathname + "?shortlist=" + H.shortlistParam(favourites);
+  try { await navigator.clipboard.writeText(url); $("btnCopyShortlistTxt").textContent = "Copied"; setTimeout(() => $("btnCopyShortlistTxt").textContent = "Copy shortlist link", 1600); }
+  catch (e) { $("btnCopyShortlistTxt").textContent = url; }
+};
+
+syncFilterControls(); renderResults(); renderShortlist();
 
 const start = new URLSearchParams(location.search).get("name");
 if (start && resolve(start)) { $("q").value = start; show(start); }

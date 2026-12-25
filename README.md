@@ -10,6 +10,8 @@ A small, hand-curated atlas of names. Type a name and get:
 - what the name sounds like / also means elsewhere ("What the world hears"),
 - a shareable link and a downloadable name-card image.
 
+Or discover instead of searching: filter by origin family, typically male/female/unisex, length and starting letter (or tap a preset like "Yoruba names" / "Short & sweet"), heart favourites into a shortlist, compare them side by side, and share the shortlist as a link (`?shortlist=Ada,Ben`). Counts shown are names in this atlas, never popularity rankings.
+
 ## How it works
 
 One static page (`site/index.html`) plus a curated dataset (`site/data.js`, 1001 names and growing: Nigerian — Yoruba, Igbo, Hausa and more — Arabic, European classics, the full Akan day-name week, and names from Asia, Africa and beyond). No backend, no tracking, no accounts. Search runs entirely in the visitor's browser — and it's forgiving: 285 spelling variants and pet forms (Mohammed, Liz, Femi…) resolve to their canonical entry, foreign forms find their home name (Ebubekir → Abubakar, Yakubu → Jacob), and near-miss typos get closest-match suggestions instead of a dead end.
