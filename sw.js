@@ -1,8 +1,8 @@
-/* name-atlas SW v9 — network-first for page + code so upgrades land on
+/* name-atlas SW v10 — network-first for page + code so upgrades land on
    the next load and HTML/JS can never mismatch from cache (FixAm v4
    pattern, 2026-12-21). Cache is only an offline fallback. Icons
    cache-first (they never change meaning). Cross-origin always network. */
-var CACHE = "name-atlas-pwa-v9";
+var CACHE = "name-atlas-pwa-v10";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./banner.png", "./icons.js", "./helpers.js", "./data.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
