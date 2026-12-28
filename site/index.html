@@ -147,6 +147,29 @@
   .shortlist-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
   .card .fav-main[aria-pressed="true"]{color:#ff7d9c;border-color:#ff7d9c}
   @media (max-width:520px){.discover,.shortlist{padding:18px 14px}.results{grid-template-columns:1fr 1fr}.result{padding:12px 38px 11px 12px}.result .r-name{font-size:17px}}
+
+  /* Name-page depth: variants, linked forms, sibling lenses, neighbours */
+  .pill-btn{cursor:pointer;font:inherit;transition:border-color .15s,color .15s,transform .15s}
+  .pill-btn:hover{color:var(--text);border-color:var(--accent);transform:translateY(-1px);box-shadow:none}
+  .variant-row{display:flex;gap:8px;flex-wrap:wrap}
+  .variant-chip{border:1px solid var(--line);background:#141a26;color:var(--text);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+  .depth-note{color:var(--muted);font-size:13.5px;line-height:1.55;margin:9px 0 0}
+  .forms .form-link{background:transparent;border:0;padding:0;min-height:0;color:var(--accent);font:inherit;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+  .forms .form-link:hover{box-shadow:none;transform:none;text-decoration:underline}
+  .forms .own-entry{color:var(--accent2);font-size:11px;text-transform:uppercase;letter-spacing:.04em;display:inline;margin-left:6px}
+  .lens-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .lens-row .chip[aria-pressed="true"]{background:var(--accent);color:#191104;border-color:var(--accent);font-weight:700}
+  .lens-row .chip small{opacity:.75;font-size:12px}
+  .siblings{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+  .sibling{position:relative;text-align:left;background:#141a26;border:1px solid var(--line);border-radius:13px;padding:14px 42px 13px 14px;color:var(--text);cursor:pointer;font-weight:400;transition:border-color .15s,transform .15s;display:block;width:100%}
+  .sibling:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .sibling .s-name{font-size:19px;font-weight:700;display:block}
+  .sibling .s-reason{color:var(--accent);font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:5px;margin:3px 0 6px}
+  .sibling .s-meaning{color:var(--muted);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .neighbours{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .neighbours button{flex:1 1 180px;justify-content:center}
+  .neighbours button:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
+  @media (max-width:520px){.siblings{grid-template-columns:1fr 1fr}.sibling{padding:12px 38px 11px 12px}.sibling .s-name{font-size:17px}}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -232,6 +255,19 @@
       <h3><span data-icon="wave" data-icon-size="16"></span>What the world hears</h3>
       <div class="sounds" id="nSounds"></div>
     </div>
+    <div id="nVariantsWrap">
+      <h3><span data-icon="branch" data-icon-size="16"></span>Also spelled / shortened as</h3>
+      <div class="variant-row" id="nVariants"></div>
+      <p class="depth-note">Search any of these spellings and you land on this entry.</p>
+    </div>
+    <div id="nExploreWrap">
+      <h3><span data-icon="route" data-icon-size="16"></span>Explore next — sibling names from this atlas</h3>
+      <div class="lens-row" id="lensRow"></div>
+      <div class="siblings" id="siblings"></div>
+      <div class="empty" id="siblingsEmpty" style="display:none"></div>
+      <p class="depth-note">Suggestions come only from names already in the atlas, matched by the lens you pick — never popularity rankings.</p>
+    </div>
+    <div class="neighbours" id="neighbours"></div>
     <div class="share">
       <button class="ghost fav-main" id="btnFav" aria-pressed="false"><span id="btnFavIc"></span><span id="btnFavTxt">Add to shortlist</span></button>
       <button id="btnCopy"><span data-icon="link" data-icon-size="17"></span><span id="btnCopyTxt">Copy link to this name</span></button>
@@ -315,13 +351,32 @@ function show(raw) {
   $("card").style.display = "block"; $("card").classList.remove("show"); void $("card").offsetWidth; $("card").classList.add("show");
   $("nName").textContent = n.name;
   $("nSay").innerHTML = IC.icon("wave",17) + "<span>say it: " + esc(n.say) + "</span>";
-  $("nMeta").innerHTML = `<span class="pill">${IC.icon("pin",13)}Origin: ${esc(n.origin)}</span><span class="pill">${IC.icon(n.gender === "U" ? "users" : "user",13)}${n.gender === "M" ? "Typically male" : n.gender === "F" ? "Typically female" : "Unisex"}</span>`;
+  const facts = AtlasHelpers.nameFacts(n, typeof ALIASES !== "undefined" ? ALIASES : {});
+  $("nMeta").innerHTML =
+    facts.families.map(f => `<button class="pill pill-btn" data-family="${esc(f)}" title="See all ${esc(f)} names in Discover">${IC.icon("pin",13)}${esc(f)} roots</button>`).join("") +
+    `<span class="pill">${IC.icon(n.gender === "U" ? "users" : "user",13)}${n.gender === "M" ? "Typically male" : n.gender === "F" ? "Typically female" : "Unisex"}</span>` +
+    `<span class="pill">${IC.icon("ruler",13)}${facts.letters} letters</span>` +
+    (facts.worldForms ? `<span class="pill">${IC.icon("globe",13)}${facts.worldForms} world form${facts.worldForms === 1 ? "" : "s"}</span>` : "") +
+    (facts.variants ? `<span class="pill">${IC.icon("branch",13)}${facts.variants} spelling${facts.variants === 1 ? "" : "s"} / short form${facts.variants === 1 ? "" : "s"}</span>` : "");
+  $("nMeta").querySelectorAll("[data-family]").forEach(b => b.onclick = () => {
+    filters.family = b.dataset.family; activePreset = null;
+    syncFilterControls(); renderResults();
+    $("discover").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   $("nMeaning").textContent = n.meaning;
   const forms = Object.entries(n.forms || {});
+  const linked = AtlasHelpers.linkedForms(n, NAMES);
   $("nFormsWrap").style.display = forms.length ? "block" : "none";
-  $("nForms").innerHTML = forms.map(([lang, form]) => `<div><span>${esc(lang)}</span>${esc(form)}</div>`).join("");
+  $("nForms").innerHTML = forms.map(([lang, form]) => {
+    const link = linked.find(l => l.lang === lang && norm(l.form) === norm(form));
+    return link
+      ? `<div><span>${esc(lang)}</span><button class="form-link" data-open-name="${esc(link.target)}">${esc(form)}${IC.icon("arrow",13)}</button><span class="own-entry">own entry</span></div>`
+      : `<div><span>${esc(lang)}</span>${esc(form)}</div>`;
+  }).join("");
+  $("nForms").querySelectorAll("[data-open-name]").forEach(b => b.onclick = () => { $("q").value = b.dataset.openName; show(b.dataset.openName); });
   $("nSoundsWrap").style.display = n.sounds ? "block" : "none";
   $("nSounds").textContent = n.sounds || "";
+  renderNameDepth(n);
   history.replaceState(null, "", "?name=" + encodeURIComponent(n.name));
   $("card").scrollIntoView({ behavior: "smooth", block: "start" });
   current = n;
@@ -393,7 +448,7 @@ function saveFavourites() { try { localStorage.setItem(FAV_KEY, JSON.stringify(f
 function isFav(name) { return favourites.indexOf(name) !== -1; }
 function toggleFav(name) {
   favourites = H.toggleFavourite(favourites, name);
-  saveFavourites(); renderShortlist(); syncFavButton(); syncResultHearts();
+  saveFavourites(); renderShortlist(); syncFavButton(); syncResultHearts(); syncSiblingHearts();
 }
 function syncFavButton() {
   if (!current) return;
@@ -512,13 +567,66 @@ function renderShortlist() {
   $("compare").querySelectorAll("[data-unfav]").forEach(b => b.onclick = () => toggleFav(b.dataset.unfav));
   $("compare").querySelectorAll("[data-open-name]").forEach(b => b.onclick = () => { $("q").value = b.dataset.openName; show(b.dataset.openName); });
 }
-$("btnClearShortlist").onclick = () => { favourites = []; saveFavourites(); renderShortlist(); syncFavButton(); syncResultHearts(); };
+$("btnClearShortlist").onclick = () => { favourites = []; saveFavourites(); renderShortlist(); syncFavButton(); syncResultHearts(); syncSiblingHearts(); };
 $("btnCopyShortlist").onclick = async () => {
   if (!favourites.length) return;
   const url = location.origin + location.pathname + "?shortlist=" + H.shortlistParam(favourites);
   try { await navigator.clipboard.writeText(url); $("btnCopyShortlistTxt").textContent = "Copied"; setTimeout(() => $("btnCopyShortlistTxt").textContent = "Copy shortlist link", 1600); }
   catch (e) { $("btnCopyShortlistTxt").textContent = url; }
 };
+
+/* ---- Name-page depth: variants, sibling lenses, A–Z neighbours ----
+   Pure logic in helpers.js; suggestions are dataset names only, each
+   with its matching reason shown. An empty lens says so plainly. */
+let currentLens = "roots";
+try { const savedLens = localStorage.getItem("name-atlas-lens"); if (H.LENSES.some(l => l.id === savedLens)) currentLens = savedLens; } catch (e) {}
+
+function renderNameDepth(n) {
+  const variants = H.variantsFor(n, typeof ALIASES !== "undefined" ? ALIASES : {});
+  $("nVariantsWrap").style.display = variants.length ? "block" : "none";
+  $("nVariants").innerHTML = variants.map(v => `<span class="variant-chip">${esc(v)}</span>`).join("");
+
+  $("lensRow").innerHTML = H.LENSES.map(l => {
+    const count = H.siblingSuggestions(n, NAMES, l.id, 9999).length;
+    return `<button class="chip" data-lens="${l.id}" aria-pressed="${l.id === currentLens}">${IC.icon(l.icon, 14)}${l.label} <small>${count}</small></button>`;
+  }).join("");
+  $("lensRow").querySelectorAll("[data-lens]").forEach(btn => btn.onclick = () => {
+    currentLens = btn.dataset.lens;
+    try { localStorage.setItem("name-atlas-lens", currentLens); } catch (e) {}
+    if (current) renderNameDepth(current);
+  });
+
+  const siblings = H.siblingSuggestions(n, NAMES, currentLens, 6);
+  $("siblings").innerHTML = siblings.map(s => `
+    <div class="sibling" role="button" tabindex="0" data-open="${esc(s.entry.name)}" aria-label="Open ${esc(s.entry.name)}">
+      <span class="s-name">${esc(s.entry.name)}</span>
+      <span class="s-reason">${IC.icon("sparkles", 12)}${esc(s.reason)}</span>
+      <span class="s-meaning">${esc(s.entry.meaning)}</span>
+      <button class="fav-btn" data-sib-fav="${esc(s.entry.name)}" aria-pressed="${isFav(s.entry.name)}" aria-label="${isFav(s.entry.name) ? "Remove" : "Add"} ${esc(s.entry.name)} ${isFav(s.entry.name) ? "from" : "to"} shortlist">${IC.icon(isFav(s.entry.name) ? "heartFill" : "heart", 19)}</button>
+    </div>`).join("");
+  $("siblings").querySelectorAll("[data-open]").forEach(el => {
+    el.onclick = (e) => { if (!e.target.closest("[data-sib-fav]")) { $("q").value = el.dataset.open; show(el.dataset.open); } };
+    el.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest("[data-sib-fav]")) { e.preventDefault(); $("q").value = el.dataset.open; show(el.dataset.open); } };
+  });
+  $("siblings").querySelectorAll("[data-sib-fav]").forEach(btn => btn.onclick = (e) => { e.stopPropagation(); toggleFav(btn.dataset.sibFav); });
+  const emptyLens = siblings.length === 0;
+  $("siblingsEmpty").style.display = emptyLens ? "block" : "none";
+  if (emptyLens) $("siblingsEmpty").innerHTML = `<span class="nf-ic">${IC.icon("compass", 24)}</span>No names in the atlas match this lens for ${esc(n.name)} yet.<br>Try another lens above — suggestions only ever come from names already in the atlas.`;
+
+  const nb = H.azNeighbours(n, NAMES);
+  $("neighbours").innerHTML =
+    `<button class="ghost" data-neighbour="${nb.prev ? esc(nb.prev.name) : ""}" ${nb.prev ? "" : "disabled"}>${IC.icon("arrowLeft", 16)}${nb.prev ? esc(nb.prev.name) : "Start of the atlas"}</button>` +
+    `<button class="ghost" data-neighbour="${nb.next ? esc(nb.next.name) : ""}" ${nb.next ? "" : "disabled"}>${nb.next ? esc(nb.next.name) : "End of the atlas"}${IC.icon("arrow", 16)}</button>`;
+  $("neighbours").querySelectorAll("[data-neighbour]").forEach(b => { if (b.dataset.neighbour) b.onclick = () => { $("q").value = b.dataset.neighbour; show(b.dataset.neighbour); }; });
+}
+function syncSiblingHearts() {
+  $("siblings").querySelectorAll("[data-sib-fav]").forEach(btn => {
+    const on = isFav(btn.dataset.sibFav);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", (on ? "Remove " : "Add ") + btn.dataset.sibFav + (on ? " from" : " to") + " shortlist");
+    btn.innerHTML = IC.icon(on ? "heartFill" : "heart", 19);
+  });
+}
 
 syncFilterControls(); renderResults(); renderShortlist();
 

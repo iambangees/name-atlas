@@ -31,7 +31,11 @@ heartFill:'<path d="M12 20.3S4 15.2 4 9.6A4.4 4.4 0 0 1 12 6.7a4.4 4.4 0 0 1 8 2
 sliders:'<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/>',
 columns:'<rect x="3.5" y="4.5" width="7" height="15" rx="1.6"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.6"/><path d="M6 8.5h2M16 8.5h2M6 12h2M16 12h2"/>',
 ruler:'<rect x="3" y="8.5" width="18" height="7" rx="1.4"/><path d="M7 8.5v3M11 8.5v4M15 8.5v3M19 8.5v4"/>',
-trash:'<path d="M4.5 6.5h15M9.5 6V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V6M6.5 6.5l.9 12.2A1.6 1.6 0 0 0 9 20.2h6a1.6 1.6 0 0 0 1.6-1.5l.9-12.2M10 10.5v5.5M14 10.5v5.5"/>'
+trash:'<path d="M4.5 6.5h15M9.5 6V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V6M6.5 6.5l.9 12.2A1.6 1.6 0 0 0 9 20.2h6a1.6 1.6 0 0 0 1.6-1.5l.9-12.2M10 10.5v5.5M14 10.5v5.5"/>',
+branch:'<circle cx="6" cy="5.5" r="2.4"/><circle cx="6" cy="18.5" r="2.4"/><circle cx="18" cy="7.5" r="2.4"/><path d="M6 7.9v8.2M18 9.9c0 4.4-5.4 3.9-8.6 5.4"/>',
+type:'<path d="M5 6.5V4.8A.8.8 0 0 1 5.8 4h12.4a.8.8 0 0 1 .8.8v1.7M12 4v16M8.8 20h6.4"/>',
+route:'<circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.6 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h.4" stroke-dasharray="3.4 3"/>',
+arrowLeft:'<path d="M20 12H5M10 6l-6 6 6 6"/>'
 };
 function icon(name,size){return '<svg class="ic" width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICONS[name]||ICONS.info)+'</svg>';}
 function hydrate(scope){(scope||document).querySelectorAll('[data-icon]').forEach(function(el){el.innerHTML=icon(el.getAttribute('data-icon'),Number(el.getAttribute('data-icon-size'))||20);});}

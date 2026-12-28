@@ -37,6 +37,61 @@ assert(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(m.text),'emoji DOM after disc
 await page.evaluate(()=>show('Ngozi'));await new Promise(r=>setTimeout(r,300));
 m=await page.evaluate(()=>({pressed:document.getElementById('btnFav').getAttribute('aria-pressed'),txt:document.getElementById('btnFavTxt').textContent}));
 assert(m.pressed==='true'&&/shortlist/i.test(m.txt),'card fav state '+JSON.stringify(m));
+// Name-page depth: variants, linked forms, sibling lenses, neighbours, family chips
+await page.evaluate(()=>{localStorage.removeItem('name-atlas-lens');show('Yusuf')});await new Promise(r=>setTimeout(r,400));
+m=await page.evaluate(()=>({name:document.getElementById('nName').textContent,variants:[...document.querySelectorAll('#nVariants .variant-chip')].map(e=>e.textContent),linked:[...document.querySelectorAll('#nForms [data-open-name]')].map(e=>e.dataset.openName),lenses:[...document.querySelectorAll('#lensRow [data-lens]')].map(e=>e.dataset.lens+':'+e.getAttribute('aria-pressed')),siblings:[...document.querySelectorAll('#siblings .sibling')].map(e=>e.dataset.open),reasons:[...document.querySelectorAll('#siblings .s-reason')].map(e=>e.textContent),meta:document.getElementById('nMeta').textContent}));
+assert(m.name==='Yusuf'&&m.variants.includes('Yousef'),'Yusuf variants '+m.variants);
+assert(m.linked.includes('Joseph'),'Yusuf linked form Joseph: '+m.linked);
+assert(m.lenses.length===4&&m.lenses[0]==='roots:true','lens row '+m.lenses);
+assert(m.siblings.length===6&&m.reasons.every(r=>/Arabic \+ Hebrew/.test(r)),'Yusuf roots siblings '+m.siblings+' / '+m.reasons);
+assert(/5 letters/.test(m.meta)&&/3 spellings/.test(m.meta),'meta facts: '+m.meta);
+// World lens + starts + length lenses
+await page.click('[data-lens="world"]');await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>[...document.querySelectorAll('#siblings .sibling')].map(e=>e.dataset.open));
+assert(m.join()=== 'Joseph','world lens Yusuf -> Joseph only: '+m);
+await page.click('[data-lens="starts"]');await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>({names:[...document.querySelectorAll('#siblings .sibling')].map(e=>e.dataset.open),stored:localStorage.getItem('name-atlas-lens')}));
+assert(m.names.length===6&&m.names.slice(0,4).every(x=>x.startsWith('Yu')),'starts lens '+m.names);assert(m.stored==='starts','lens remembered');
+await page.click('[data-lens="length"]');await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>[...document.querySelectorAll('#siblings .sibling')].map(e=>e.dataset.open));
+assert(m.length===6&&m.every(x=>x.length===5),'length lens '+m);
+// Heart a sibling into the shortlist, then un-heart
+const sibName=m[0];const colsBefore=await page.evaluate(()=>document.querySelectorAll('#compare .col').length);
+await page.evaluate(n=>document.querySelector(`#siblings [data-sib-fav="${n}"]`).click(),sibName);await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(n=>({cols:document.querySelectorAll('#compare .col').length,pressed:document.querySelector(`#siblings [data-sib-fav="${n}"]`).getAttribute('aria-pressed')}),sibName);
+assert(m.cols===colsBefore+1&&m.pressed==='true','sibling heart adds to shortlist '+JSON.stringify(m));
+await page.evaluate(n=>document.querySelector(`#siblings [data-sib-fav="${n}"]`).click(),sibName);await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>document.querySelectorAll('#compare .col').length);assert(m===colsBefore,'sibling un-heart removes');
+// Linked world form opens its own entry; alias search lands on canonical with variants shown
+await page.evaluate(()=>show('Yusuf'));await new Promise(r=>setTimeout(r,300));
+await page.evaluate(()=>document.querySelector('#nForms [data-open-name="Joseph"]').click());await new Promise(r=>setTimeout(r,400));
+m=await page.evaluate(()=>document.getElementById('nName').textContent);assert(m==='Joseph','linked form opens Joseph, got '+m);
+await page.evaluate(()=>show('Mohammed'));await new Promise(r=>setTimeout(r,400));
+m=await page.evaluate(()=>({name:document.getElementById('nName').textContent,variants:[...document.querySelectorAll('#nVariants .variant-chip')].map(e=>e.textContent)}));
+assert(m.name==='Muhammad'&&m.variants.includes('Mohammed'),'alias lands on Muhammad with variants '+JSON.stringify(m));
+// Honest empty lens + roots reasons + A-Z neighbour
+await page.evaluate(()=>show('Ngozi'));await new Promise(r=>setTimeout(r,300));
+await page.click('[data-lens="world"]');await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>({empty:document.getElementById('siblingsEmpty').style.display,text:document.getElementById('siblingsEmpty').textContent,sibs:document.querySelectorAll('#siblings .sibling').length}));
+assert(m.empty==='block'&&m.sibs===0&&/No names in the atlas match/.test(m.text),'honest empty world lens: '+m.text);
+await page.click('[data-lens="roots"]');await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>[...document.querySelectorAll('#siblings .s-reason')].map(e=>e.textContent));
+assert(m.length===6&&m.every(r=>/Igbo/.test(r)),'Ngozi roots reasons '+m);
+await page.evaluate(()=>document.querySelectorAll('#neighbours [data-neighbour]')[1].click());await new Promise(r=>setTimeout(r,400));
+m=await page.evaluate(()=>document.getElementById('nName').textContent);assert(m==='Ngozika','next neighbour Ngozika, got '+m);
+// Origin-family chip jumps into filtered discovery
+await page.evaluate(()=>show('Yusuf'));await new Promise(r=>setTimeout(r,300));
+await page.evaluate(()=>document.querySelector('#nMeta [data-family="Hebrew"]').click());await new Promise(r=>setTimeout(r,500));
+m=await page.evaluate(()=>({family:document.getElementById('fFamily').value,origins:[...document.querySelectorAll('#results .r-origin')].map(e=>e.textContent)}));
+assert(m.family==='Hebrew'&&m.origins.length>0&&m.origins.every(o=>o.includes('Hebrew')),'family chip filters discovery: '+m.family+' '+m.origins.slice(0,3));
+// Lens choice survives reload
+await page.reload({waitUntil:'networkidle0'});await new Promise(r=>setTimeout(r,400));
+m=await page.evaluate(()=>({pressed:document.querySelector('#lensRow [aria-pressed="true"]').dataset.lens,text:document.body.innerText}));
+assert(m.pressed==='roots','lens persists across reload: '+m.pressed);
+assert(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(m.text),'emoji DOM after name-page depth');
+// Screenshot the deepened name page (Yusuf: variants + linked form + siblings)
+await page.evaluate(()=>{show('Yusuf');document.getElementById('card').scrollIntoView()});await new Promise(r=>setTimeout(r,600));
+await (await page.$('#card')).screenshot({path:path.join(__dirname,'namepage-screenshot.png')});
 await page.evaluate(()=>document.getElementById('discover').scrollIntoView());
 await new Promise(r=>setTimeout(r,400));
 await page.screenshot({path:path.join(__dirname,'test-screenshot-desktop.png'),fullPage:true});

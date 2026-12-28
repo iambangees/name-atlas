@@ -75,4 +75,46 @@ for (const p of H.PRESETS) {
   ok(I.ICONS[p.icon], 'preset icon ' + p.icon);
 }
 
+// name-page depth: variants, linked forms, sibling lenses, neighbours
+const get = name => NAMES.find(x => x.name === name);
+const muhammadVariants = H.variantsFor(get('Muhammad'), ALIASES);
+ok(muhammadVariants.includes('Mohammed') && muhammadVariants.includes('Mamadou'), 'Muhammad variants from ALIASES: ' + muhammadVariants);
+ok(muhammadVariants.every(v => ALIASES[v.toLowerCase()] === 'Muhammad'), 'every variant really resolves to Muhammad');
+ok(H.variantsFor(get('Ngozi'), ALIASES).length === 0, 'no variants invented for Ngozi');
+ok(H.variantsFor(get('John'), ALIASES).length >= 10, 'John has many variants');
+const yusufLinked = H.linkedForms(get('Yusuf'), NAMES);
+ok(yusufLinked.some(l => l.target === 'Joseph' && l.lang === 'English'), 'Yusuf links to Joseph entry');
+ok(H.linkedForms(get('John'), NAMES).some(l => l.target === 'Hans'), 'slash form part Hans links');
+ok(H.linkedForms(get('Ngozi'), NAMES).length === 0, 'no linked forms invented');
+ok(H.linkedForms(get('Yusuf'), NAMES).every(l => NAMES.some(x => x.name === l.target)), 'linked targets are real entries');
+for (const lens of H.LENSES) {
+  ok(I.ICONS[lens.icon], 'lens icon ' + lens.icon);
+  for (const probe of ['Abubakar', 'Ngozi', 'Yusuf', 'John', 'Ada']) {
+    const sibs = H.siblingSuggestions(get(probe), NAMES, lens.id, 6);
+    ok(sibs.length <= 6, lens.id + ' capped for ' + probe);
+    ok(sibs.every(s => s.entry.name !== probe && s.reason.length > 3), lens.id + ' no self, reasons shown for ' + probe);
+    ok(new Set(sibs.map(s => s.entry.name)).size === sibs.length, lens.id + ' no dupes for ' + probe);
+  }
+}
+const ngoziRoots = H.siblingSuggestions(get('Ngozi'), NAMES, 'roots', 6);
+ok(ngoziRoots.length === 6 && ngoziRoots.every(s => H.originFamilies(s.entry.origin).includes('Igbo') && /Igbo/.test(s.reason)), 'Ngozi roots are Igbo with reason');
+const yusufRoots = H.siblingSuggestions(get('Yusuf'), NAMES, 'roots', 6);
+ok(yusufRoots.every(s => /Arabic \+ Hebrew/.test(s.reason)), 'two shared families rank first for Yusuf');
+const ngoziStarts = H.siblingSuggestions(get('Ngozi'), NAMES, 'starts', 6);
+ok(ngoziStarts.slice(0, 2).every(s => H.norm(s.entry.name).startsWith('ng')), 'starts-alike puts Ng names first');
+ok(ngoziStarts.every(s => H.norm(s.entry.name)[0] === 'n'), 'starts-alike all start with N');
+const ngoziLength = H.siblingSuggestions(get('Ngozi'), NAMES, 'length', 6);
+ok(ngoziLength.every(s => s.entry.name.length === 5), 'same-length lens holds');
+const johnWorld = H.siblingSuggestions(get('John'), NAMES, 'world', 6);
+ok(johnWorld.some(s => s.entry.name === 'Ivan') && johnWorld.some(s => s.entry.name === 'Sean'), 'John world-linked includes Ivan/Sean');
+ok(H.siblingSuggestions(get('Ngozi'), NAMES, 'world', 6).length === 0, 'world lens honestly empty for Ngozi');
+ok(H.siblingSuggestions(get('Yusuf'), NAMES, 'bogus-lens', 6).length > 0, 'unknown lens falls back to roots');
+const nb = H.azNeighbours(get('Ngozi'), NAMES);
+ok(nb.prev && nb.next && nb.prev.name.localeCompare('Ngozi') < 0 && nb.next.name.localeCompare('Ngozi') > 0, 'neighbours bracket Ngozi');
+const azAll = H.sortNames(NAMES, 'az');
+ok(H.azNeighbours(azAll[0], NAMES).prev === null, 'first name has no prev');
+ok(H.azNeighbours(azAll[azAll.length - 1], NAMES).next === null, 'last name has no next');
+const facts = H.nameFacts(get('Yusuf'), ALIASES);
+ok(facts.letters === 5 && facts.worldForms === 5 && facts.variants === 3 && facts.families.join() === 'Arabic,Hebrew', 'Yusuf facts derived: ' + JSON.stringify(facts));
+
 console.log(`Name Atlas helper tests passed (${n} assertions, ${NAMES.length} names, ${fc.length} origin families)`);

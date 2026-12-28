@@ -10,6 +10,8 @@ A small, hand-curated atlas of names. Type a name and get:
 - what the name sounds like / also means elsewhere ("What the world hears"),
 - a shareable link and a downloadable name-card image.
 
+Each name page goes deeper: the other spellings and short forms that resolve to it (Mohammed, Liz, Femi…), world forms that have their own atlas entry as tappable links (Yusuf → Joseph), origin-family chips that jump into discovery, sibling-name suggestions under four lenses — same roots, starts alike, same length, world-linked — each with its matching reason shown, and previous/next browsing through the atlas A–Z. Suggestions come only from names already in the atlas; a lens with no match says so instead of padding.
+
 Or discover instead of searching: filter by origin family, typically male/female/unisex, length and starting letter (or tap a preset like "Yoruba names" / "Short & sweet"), heart favourites into a shortlist, compare them side by side, and share the shortlist as a link (`?shortlist=Ada,Ben`). Counts shown are names in this atlas, never popularity rankings.
 
 ## How it works
