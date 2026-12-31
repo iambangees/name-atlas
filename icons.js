@@ -35,7 +35,10 @@ trash:'<path d="M4.5 6.5h15M9.5 6V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V6M6.
 branch:'<circle cx="6" cy="5.5" r="2.4"/><circle cx="6" cy="18.5" r="2.4"/><circle cx="18" cy="7.5" r="2.4"/><path d="M6 7.9v8.2M18 9.9c0 4.4-5.4 3.9-8.6 5.4"/>',
 type:'<path d="M5 6.5V4.8A.8.8 0 0 1 5.8 4h12.4a.8.8 0 0 1 .8.8v1.7M12 4v16M8.8 20h6.4"/>',
 route:'<circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M8.6 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h.4" stroke-dasharray="3.4 3"/>',
-arrowLeft:'<path d="M20 12H5M10 6l-6 6 6 6"/>'
+arrowLeft:'<path d="M20 12H5M10 6l-6 6 6 6"/>',
+printer:'<path d="M7 8V4.5A1.5 1.5 0 0 1 8.5 3h7A1.5 1.5 0 0 1 17 4.5V8"/><rect x="3.5" y="8" width="17" height="8" rx="1.8"/><path d="M7 13.5h10V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1Z"/><path d="M9.5 17.5h5"/>',
+share:'<circle cx="6" cy="12" r="2.8"/><circle cx="17.5" cy="5.5" r="2.8"/><circle cx="17.5" cy="18.5" r="2.8"/><path d="m8.5 10.7 6.4-3.9M8.5 13.3l6.4 3.9"/>',
+palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.9-.8 1.9-1.8 0-.9-.7-1.4-.7-2.3 0-1 .8-1.7 1.9-1.7H17a4.5 4.5 0 0 0 4.5-4.5C21.5 6.2 17.2 3.5 12 3.5Z"/><circle cx="7.8" cy="10.2" r="1.15"'+F+'/><circle cx="12" cy="7.4" r="1.15"'+F+'/><circle cx="16.2" cy="10.2" r="1.15"'+F+'/>'
 };
 function icon(name,size){return '<svg class="ic" width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(ICONS[name]||ICONS.info)+'</svg>';}
 function hydrate(scope){(scope||document).querySelectorAll('[data-icon]').forEach(function(el){el.innerHTML=icon(el.getAttribute('data-icon'),Number(el.getAttribute('data-icon-size'))||20);});}

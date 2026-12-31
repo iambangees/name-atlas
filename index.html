@@ -170,6 +170,51 @@
   .neighbours button{flex:1 1 180px;justify-content:center}
   .neighbours button:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
   @media (max-width:520px){.siblings{grid-template-columns:1fr 1fr}.sibling{padding:12px 38px 11px 12px}.sibling .s-name{font-size:17px}}
+
+  /* Shortlist share studio: card image, text copy, print view */
+  .share-studio{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+  .share-studio h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .share-studio h3 .ic{color:var(--accent)}
+  .share-studio .sub{margin-bottom:14px}
+  .studio-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  .studio-controls{display:grid;gap:14px}
+  .studio-controls .group-label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+  .choice-row{display:flex;gap:8px;flex-wrap:wrap}
+  .choice-row .chip{flex-direction:column;align-items:flex-start;gap:1px;border-radius:12px;padding:9px 13px}
+  .choice-row .chip small{font-size:11.5px;opacity:.75;font-weight:500}
+  .choice-row .chip[aria-pressed="true"]{background:var(--accent);color:#191104;border-color:var(--accent);font-weight:700}
+  .swatch{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);flex:none}
+  .choice-row .chip .chip-top{display:inline-flex;align-items:center;gap:7px}
+  .studio-title{width:100%;background:#0c0f16;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px}
+  .studio-title:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,180,84,.25)}
+  .studio-note{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0}
+  .studio-note b{color:var(--accent)}
+  .preview-wrap{position:sticky;top:14px}
+  .preview-wrap canvas{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);box-shadow:0 16px 38px rgba(0,0,0,.4)}
+  .preview-cap{color:var(--muted);font-size:12.5px;text-align:center;margin-top:8px}
+  .compare .move-row{display:flex;gap:6px;margin-top:10px}
+  .compare .move-row button{flex:1;background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600;padding:7px 8px;min-height:36px;justify-content:center;font-size:13px}
+  .compare .move-row button:hover:not(:disabled){color:var(--text);border-color:var(--accent)}
+  .compare .move-row button:disabled{opacity:.3;cursor:default;transform:none;box-shadow:none}
+  .print-head{display:none}
+  @media (max-width:700px){.studio-grid{grid-template-columns:1fr}.preview-wrap{position:static;max-width:340px;margin:0 auto;width:100%}}
+  @media print{
+    body{background:#fff!important;color:#111}
+    .wrap>*{display:none!important}
+    .wrap>#shortlist{display:block!important;background:#fff;border:0;box-shadow:none;padding:0;margin:0;animation:none}
+    .bangees-more{display:none!important}
+    #shortlist h2{color:#111}
+    #shortlist .sub,.shortlist-actions,.share-studio,.compare .fav-btn,.compare .open-link,.compare .move-row{display:none!important}
+    .print-head{display:block;margin-bottom:16px;color:#111}
+    .print-head .p-title{font-size:26px;font-weight:800;margin:0 0 4px}
+    .print-head .p-sub{color:#444;font-size:13px;line-height:1.5;margin:0;word-break:break-all}
+    .compare{grid-template-columns:1fr 1fr}
+    .compare .col{background:#fff;border:1px solid #bbb;break-inside:avoid;page-break-inside:avoid}
+    .compare h3{color:#111}
+    .compare .c-say{color:#0b6b62}
+    .compare dt{color:#555}
+    .compare dd{color:#111}
+  }
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -235,10 +280,36 @@
   <section class="shortlist" id="shortlist" aria-label="Your shortlist">
     <h2><span data-icon="columns" data-icon-size="21"></span>Your shortlist <span id="shortlistCount"></span></h2>
     <p class="sub">Heart any name to add it here. Saved on this device only — copy the link to share the list itself.</p>
+    <div class="print-head"><p class="p-title" id="printTitle">My Name Atlas shortlist</p><p class="p-sub" id="printSub"></p></div>
     <div class="compare" id="compare"></div>
     <div class="shortlist-actions">
       <button id="btnCopyShortlist"><span data-icon="link" data-icon-size="17"></span><span id="btnCopyShortlistTxt">Copy shortlist link</span></button>
       <button class="ghost" id="btnClearShortlist"><span data-icon="trash" data-icon-size="16"></span>Clear shortlist</button>
+    </div>
+    <div class="share-studio" id="shareStudio">
+      <h3><span data-icon="palette" data-icon-size="19"></span>Share studio — turn this shortlist into a card</h3>
+      <p class="sub">Pick a style, shape and detail level; the preview is the exact image you download. Long meanings are trimmed on the card — the full text stays in the link and print view. Use the arrows on each name above to set the order.</p>
+      <div class="studio-grid">
+        <div class="studio-controls">
+          <div><span class="group-label">Card title</span>
+            <input class="studio-title" id="cardTitle" type="text" maxlength="60" value="My Name Atlas shortlist" aria-label="Card title">
+          </div>
+          <div><span class="group-label">Style</span><div class="choice-row" id="themeRow"></div></div>
+          <div><span class="group-label">Shape</span><div class="choice-row" id="formatRow"></div></div>
+          <div><span class="group-label">Detail</span><div class="choice-row" id="detailRow"></div></div>
+          <p class="studio-note" id="studioNote"></p>
+          <div class="shortlist-actions" style="margin-top:0">
+            <button id="btnDownloadCard"><span data-icon="download" data-icon-size="17"></span>Download card (PNG)</button>
+            <button class="ghost" id="btnShareCard" style="display:none"><span data-icon="share" data-icon-size="16"></span>Share card</button>
+            <button class="ghost" id="btnCopyText"><span data-icon="copy" data-icon-size="16"></span><span id="btnCopyTextTxt">Copy as text</span></button>
+            <button class="ghost" id="btnPrint"><span data-icon="printer" data-icon-size="16"></span>Print / save PDF</button>
+          </div>
+        </div>
+        <div class="preview-wrap">
+          <canvas id="cardPreview" width="1080" height="1080" aria-label="Preview of your shortlist card image"></canvas>
+          <p class="preview-cap" id="previewCap"></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -548,7 +619,7 @@ function renderShortlist() {
   if (!favourites.length) { panel.classList.remove("show"); panel.style.display = "none"; return; }
   panel.style.display = "block"; panel.classList.add("show");
   $("shortlistCount").textContent = `(${favourites.length})`;
-  $("compare").innerHTML = favourites.map(name => {
+  $("compare").innerHTML = favourites.map((name, idx) => {
     const n = byName.get(norm(name)); if (!n) return "";
     const forms = Object.entries(n.forms || {});
     return `<div class="col">
@@ -562,10 +633,19 @@ function renderShortlist() {
         <dt>Around the world</dt><dd>${forms.length ? forms.map(([l, f]) => `${esc(f)} (${esc(l)})`).join(", ") : "No other-language forms in the atlas yet"}</dd>
       </dl>
       <button class="open-link" data-open-name="${esc(n.name)}">${IC.icon("bookOpen", 15)}Open full entry</button>
+      <div class="move-row">
+        <button data-move="-1" data-move-name="${esc(n.name)}" ${idx === 0 ? "disabled" : ""} aria-label="Move ${esc(n.name)} earlier">${IC.icon("arrowLeft", 14)}Earlier</button>
+        <button data-move="1" data-move-name="${esc(n.name)}" ${idx === favourites.length - 1 ? "disabled" : ""} aria-label="Move ${esc(n.name)} later">Later${IC.icon("arrow", 14)}</button>
+      </div>
     </div>`;
   }).join("");
   $("compare").querySelectorAll("[data-unfav]").forEach(b => b.onclick = () => toggleFav(b.dataset.unfav));
   $("compare").querySelectorAll("[data-open-name]").forEach(b => b.onclick = () => { $("q").value = b.dataset.openName; show(b.dataset.openName); });
+  $("compare").querySelectorAll("[data-move]").forEach(b => b.onclick = () => {
+    favourites = H.moveFavourite(favourites, b.dataset.moveName, Number(b.dataset.move));
+    saveFavourites(); renderShortlist();
+  });
+  renderShareStudio();
 }
 $("btnClearShortlist").onclick = () => { favourites = []; saveFavourites(); renderShortlist(); syncFavButton(); syncResultHearts(); syncSiblingHearts(); };
 $("btnCopyShortlist").onclick = async () => {
@@ -574,6 +654,219 @@ $("btnCopyShortlist").onclick = async () => {
   try { await navigator.clipboard.writeText(url); $("btnCopyShortlistTxt").textContent = "Copied"; setTimeout(() => $("btnCopyShortlistTxt").textContent = "Copy shortlist link", 1600); }
   catch (e) { $("btnCopyShortlistTxt").textContent = url; }
 };
+
+/* ---- Share studio: shortlist card image + text copy + print ----
+   Pure plan/text logic in helpers.js; this is canvas + DOM wiring.
+   The card draws dataset fields only; choices persist on this device. */
+const studio = { theme: "midnight", format: "square", detail: "meanings", title: "My Name Atlas shortlist" };
+try {
+  const savedStudio = JSON.parse(localStorage.getItem("name-atlas-card") || "{}");
+  if (H.CARD_THEMES.some(t => t.id === savedStudio.theme)) studio.theme = savedStudio.theme;
+  if (H.CARD_FORMATS.some(f => f.id === savedStudio.format)) studio.format = savedStudio.format;
+  if (H.CARD_DETAILS.some(d => d.id === savedStudio.detail)) studio.detail = savedStudio.detail;
+  if (typeof savedStudio.title === "string" && savedStudio.title.trim()) studio.title = savedStudio.title.slice(0, 60);
+} catch (e) {}
+function saveStudio() { try { localStorage.setItem("name-atlas-card", JSON.stringify(studio)); } catch (e) {} }
+function shortlistEntries() { return favourites.map(name => byName.get(norm(name))).filter(Boolean); }
+function shortlistUrl() { return location.origin + location.pathname + "?shortlist=" + H.shortlistParam(favourites); }
+
+$("themeRow").innerHTML = H.CARD_THEMES.map(t =>
+  `<button class="chip" data-theme="${t.id}" aria-pressed="${t.id === studio.theme}"><span class="chip-top"><span class="swatch" style="background:linear-gradient(135deg,${t.bg} 55%,${t.accent})"></span>${t.label}</span></button>`).join("");
+$("formatRow").innerHTML = H.CARD_FORMATS.map(f =>
+  `<button class="chip" data-format="${f.id}" aria-pressed="${f.id === studio.format}"><span class="chip-top">${IC.icon(f.id === "wide" ? "image" : "columns", 14)}${f.label}</span><small>${f.hint}</small></button>`).join("");
+$("detailRow").innerHTML = H.CARD_DETAILS.map(d =>
+  `<button class="chip" data-detail="${d.id}" aria-pressed="${d.id === studio.detail}"><span class="chip-top">${IC.icon(d.id === "names" ? "type" : d.id === "meanings" ? "bookOpen" : "layers", 14)}${d.label}</span><small>${d.hint}</small></button>`).join("");
+$("cardTitle").value = studio.title;
+function syncStudioChoices() {
+  $("themeRow").querySelectorAll("[data-theme]").forEach(b => b.setAttribute("aria-pressed", b.dataset.theme === studio.theme ? "true" : "false"));
+  $("formatRow").querySelectorAll("[data-format]").forEach(b => b.setAttribute("aria-pressed", b.dataset.format === studio.format ? "true" : "false"));
+  $("detailRow").querySelectorAll("[data-detail]").forEach(b => b.setAttribute("aria-pressed", b.dataset.detail === studio.detail ? "true" : "false"));
+}
+$("themeRow").querySelectorAll("[data-theme]").forEach(b => b.onclick = () => { studio.theme = b.dataset.theme; saveStudio(); syncStudioChoices(); renderShareStudio(); });
+$("formatRow").querySelectorAll("[data-format]").forEach(b => b.onclick = () => { studio.format = b.dataset.format; saveStudio(); syncStudioChoices(); renderShareStudio(); });
+$("detailRow").querySelectorAll("[data-detail]").forEach(b => b.onclick = () => { studio.detail = b.dataset.detail; saveStudio(); syncStudioChoices(); renderShareStudio(); });
+$("cardTitle").addEventListener("input", () => { studio.title = $("cardTitle").value.slice(0, 60); saveStudio(); renderShareStudio(); });
+
+const CARD_FONT = "-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+function wrapLines(g, text, maxWidth, maxLines) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = []; let line = "";
+  for (const w of words) {
+    const trial = line ? line + " " + w : w;
+    if (g.measureText(trial).width <= maxWidth || !line) line = trial;
+    else { lines.push(line); line = w; if (lines.length === maxLines) break; }
+  }
+  if (lines.length < maxLines && line) lines.push(line);
+  if (lines.length === maxLines) {
+    const joined = lines.join(" ");
+    if (joined.length < String(text || "").trim().length) {
+      let last = lines[maxLines - 1];
+      while (last.length > 1 && g.measureText(last + "…").width > maxWidth) last = last.slice(0, -1).trimEnd();
+      lines[maxLines - 1] = last + "…";
+    }
+  }
+  return lines;
+}
+function fitLine(g, text, maxWidth) { return wrapLines(g, text, maxWidth, 1)[0] || ""; }
+function roundRectPath(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+function drawShortlistCard(canvas) {
+  const entries = shortlistEntries();
+  const plan = H.planShortlistCard(entries.length, studio.format, studio.detail);
+  const theme = H.cardTheme(studio.theme);
+  const W = plan.format.width, Hh = plan.format.height;
+  canvas.width = W; canvas.height = Hh;
+  const g = canvas.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, W, Hh);
+  grad.addColorStop(0, theme.bg); grad.addColorStop(1, theme.bg2);
+  g.fillStyle = grad; g.fillRect(0, 0, W, Hh);
+  g.globalAlpha = .16; g.fillStyle = theme.accent;
+  g.beginPath(); g.arc(W - 40, 30, 190, 0, Math.PI * 2); g.fill();
+  g.fillStyle = theme.accent2;
+  g.beginPath(); g.arc(10, Hh - 10, 150, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 1;
+  const pad = Math.round(W * 0.065);
+  const wide = plan.format.id === "wide";
+  let y = pad + (wide ? 6 : 16);
+  g.fillStyle = theme.accent; g.font = "700 25px " + CARD_FONT;
+  try { g.letterSpacing = "4px"; } catch (e) {}
+  g.fillText("NAME ATLAS SHORTLIST", pad, y);
+  try { g.letterSpacing = "0px"; } catch (e) {}
+  y += wide ? 14 : 22;
+  const titleSize = wide ? 50 : 64;
+  g.fillStyle = theme.text; g.font = "800 " + titleSize + "px " + CARD_FONT;
+  const titleLines = wrapLines(g, studio.title.trim() || "My Name Atlas shortlist", W - pad * 2, wide ? 1 : 2);
+  for (const line of titleLines) { y += titleSize * 1.08; g.fillText(line, pad, y); }
+  y += wide ? 34 : 42;
+  g.fillStyle = theme.muted; g.font = "500 27px " + CARD_FONT;
+  g.fillText(entries.length + " name" + (entries.length === 1 ? "" : "s") + " · meanings are traditional etymologies", pad, y);
+  const footerH = wide ? 44 : 58;
+  const gridTop = y + (wide ? 26 : 36);
+  const gridBottom = Hh - pad - footerH;
+  const gap = 18;
+  const cellW = (W - pad * 2 - gap * (plan.columns - 1)) / plan.columns;
+  const cellH = plan.rows ? (gridBottom - gridTop - gap * (plan.rows - 1)) / plan.rows : 0;
+  entries.slice(0, plan.shown).forEach((n, i) => {
+    const cx = pad + (i % plan.columns) * (cellW + gap);
+    const cy = gridTop + Math.floor(i / plan.columns) * (cellH + gap);
+    roundRectPath(g, cx, cy, cellW, cellH, 20);
+    g.fillStyle = theme.panel; g.fill();
+    g.strokeStyle = theme.line; g.lineWidth = 1.5; g.stroke();
+    const ip = plan.columns >= 3 ? 20 : 26;
+    const innerW = cellW - ip * 2;
+    /* rank badge */
+    const badgeR = 19;
+    g.fillStyle = theme.accent;
+    g.beginPath(); g.arc(cx + ip + badgeR, cy + ip + badgeR - 4, badgeR, 0, Math.PI * 2); g.fill();
+    g.fillStyle = studio.theme === "paper" ? "#fff6ea" : "#191104";
+    g.font = "800 21px " + CARD_FONT; g.textAlign = "center";
+    g.fillText(String(i + 1), cx + ip + badgeR, cy + ip + badgeR + 3);
+    g.textAlign = "left";
+    const nameX = cx + ip + badgeR * 2 + 14;
+    let nameSize = plan.nameSize;
+    g.font = "800 " + nameSize + "px " + CARD_FONT;
+    while (nameSize > 26 && g.measureText(n.name).width > cellW - (nameX - cx) - ip) {
+      nameSize -= 2; g.font = "800 " + nameSize + "px " + CARD_FONT;
+    }
+    const nameBase = cy + ip + Math.max(nameSize, badgeR * 2) - 6;
+    g.fillStyle = theme.text;
+    g.fillText(n.name, nameX, nameBase);
+    let ty = nameBase;
+    const body = plan.bodySize, lh = Math.round(body * 1.38);
+    if (plan.detail === "names") {
+      ty += lh + 4;
+      if (ty < cy + cellH - 12) {
+        g.fillStyle = theme.accent2; g.font = "600 " + body + "px " + CARD_FONT;
+        g.fillText(fitLine(g, "say it: " + n.say, innerW), cx + ip, ty);
+      }
+    } else if (plan.detail === "meanings") {
+      ty += lh;
+      g.fillStyle = theme.accent2; g.font = "700 " + (body - 3) + "px " + CARD_FONT;
+      g.fillText(fitLine(g, n.origin.toUpperCase(), innerW), cx + ip, ty);
+      const maxLines = Math.max(1, Math.floor((cy + cellH - ip - ty) / lh));
+      g.fillStyle = theme.text; g.font = "400 " + body + "px " + CARD_FONT;
+      for (const line of wrapLines(g, n.meaning, innerW, maxLines)) { ty += lh; g.fillText(line, cx + ip, ty); }
+    } else {
+      ty += lh;
+      g.fillStyle = theme.accent2; g.font = "600 " + body + "px " + CARD_FONT;
+      g.fillText(fitLine(g, "say it: " + n.say, innerW), cx + ip, ty);
+      const forms = Object.entries(n.forms || {});
+      const reserve = lh * (forms.length ? 3 : 1);
+      const maxLines = Math.max(1, Math.floor((cy + cellH - ip - reserve - ty) / lh));
+      g.fillStyle = theme.text; g.font = "400 " + body + "px " + CARD_FONT;
+      for (const line of wrapLines(g, n.meaning, innerW, maxLines)) { ty += lh; g.fillText(line, cx + ip, ty); }
+      ty += lh;
+      g.fillStyle = theme.muted; g.font = "600 " + (body - 3) + "px " + CARD_FONT;
+      g.fillText(fitLine(g, "Origin: " + n.origin, innerW), cx + ip, ty);
+      if (forms.length) {
+        const worldText = "Around the world: " + forms.map(([l, f]) => f + " (" + l + ")").join(", ");
+        for (const line of wrapLines(g, worldText, innerW, 2)) {
+          ty += lh;
+          if (ty > cy + cellH - 10) break;
+          g.fillText(line, cx + ip, ty);
+        }
+      }
+    }
+  });
+  const footY = Hh - pad + (wide ? 22 : 26);
+  g.fillStyle = theme.accent; g.font = "700 27px " + CARD_FONT;
+  g.fillText("Name Atlas — every name has a world tour", pad, footY);
+  g.fillStyle = theme.muted; g.font = "500 24px " + CARD_FONT; g.textAlign = "right";
+  const right = plan.hidden ? "+" + plan.hidden + " more in the link" : "iambangees.github.io/name-atlas";
+  if (g.measureText(right).width < W - pad * 2 - 620) g.fillText(right, W - pad, footY);
+  g.textAlign = "left";
+  return plan;
+}
+
+function renderShareStudio() {
+  if (!favourites.length) return;
+  const plan = drawShortlistCard($("cardPreview"));
+  const theme = H.cardTheme(studio.theme);
+  const detail = H.CARD_DETAILS.find(d => d.id === studio.detail);
+  $("previewCap").textContent = plan.format.label + " " + plan.format.width + " × " + plan.format.height + " · " + theme.label + " · " + detail.label;
+  $("studioNote").innerHTML = plan.hidden
+    ? `<b>+${plan.hidden} name${plan.hidden === 1 ? "" : "s"} won't fit</b> on this card at this detail — ${plan.hidden === 1 ? "it stays" : "they stay"} in the link, text copy and print view. Pick Names only or a taller shape to fit more.`
+    : `All ${favourites.length} name${favourites.length === 1 ? "" : "s"} fit on this card.`;
+  $("printTitle").textContent = studio.title.trim() || "My Name Atlas shortlist";
+  $("printSub").textContent = favourites.length + " names · Open this shortlist: " + shortlistUrl() + " · Meanings are traditional etymologies from Name Atlas.";
+}
+function cardBlob() {
+  return new Promise(resolve => {
+    drawShortlistCard($("cardPreview"));
+    if ($("cardPreview").toBlob) $("cardPreview").toBlob(b => resolve(b), "image/png");
+    else resolve(null);
+  });
+}
+$("btnDownloadCard").onclick = async () => {
+  const blob = await cardBlob();
+  const a = document.createElement("a");
+  a.download = "name-atlas-shortlist-" + studio.format + ".png";
+  a.href = blob ? URL.createObjectURL(blob) : $("cardPreview").toDataURL("image/png");
+  a.click();
+  if (blob) setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+if (navigator.share && navigator.canShare) {
+  try {
+    if (navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })) $("btnShareCard").style.display = "";
+  } catch (e) {}
+}
+$("btnShareCard").onclick = async () => {
+  const blob = await cardBlob();
+  if (!blob) return;
+  const file = new File([blob], "name-atlas-shortlist-" + studio.format + ".png", { type: "image/png" });
+  try { await navigator.share({ files: [file], title: studio.title, text: studio.title + " — " + shortlistUrl() }); }
+  catch (e) { if (!e || e.name !== "AbortError") $("btnDownloadCard").click(); }
+};
+$("btnCopyText").onclick = async () => {
+  const text = H.shortlistText(shortlistEntries(), shortlistUrl(), studio.title.trim() || "My Name Atlas shortlist");
+  try { await navigator.clipboard.writeText(text); $("btnCopyTextTxt").textContent = "Copied"; setTimeout(() => $("btnCopyTextTxt").textContent = "Copy as text", 1600); }
+  catch (e) { $("btnCopyTextTxt").textContent = "Copy failed — use the link"; setTimeout(() => $("btnCopyTextTxt").textContent = "Copy as text", 2200); }
+};
+$("btnPrint").onclick = () => { renderShareStudio(); window.print(); };
 
 /* ---- Name-page depth: variants, sibling lenses, A–Z neighbours ----
    Pure logic in helpers.js; suggestions are dataset names only, each
