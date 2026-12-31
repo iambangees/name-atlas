@@ -249,7 +249,89 @@
     };
   }
 
+  /* ---- Shortlist share studio (31 Dec): card plan, text, reorder ----
+     The card only ever draws fields already in the dataset (name, say,
+     meaning, origin, world forms). Long meanings are trimmed on the
+     image and the UI says so; the full text stays in the link/print. */
+  var CARD_FORMATS = [
+    { id: "square", label: "Square", hint: "1080 × 1080 · posts", width: 1080, height: 1080 },
+    { id: "portrait", label: "Portrait", hint: "1080 × 1350 · feed", width: 1080, height: 1350 },
+    { id: "story", label: "Story", hint: "1080 × 1920 · status", width: 1080, height: 1920 },
+    { id: "wide", label: "Wide", hint: "1200 × 630 · link card", width: 1200, height: 630 }
+  ];
+  var CARD_THEMES = [
+    { id: "midnight", label: "Midnight", bg: "#10131a", bg2: "#1d2536", panel: "rgba(255,255,255,0.055)", line: "rgba(255,255,255,0.14)", text: "#f2f0ea", muted: "#a7adbd", accent: "#ffb454", accent2: "#5ec8c0" },
+    { id: "sunrise", label: "Sunrise", bg: "#2a1408", bg2: "#57260d", panel: "rgba(255,255,255,0.07)", line: "rgba(255,255,255,0.16)", text: "#fff6ea", muted: "#e8c39a", accent: "#ffcf7d", accent2: "#ff9d76" },
+    { id: "forest", label: "Forest", bg: "#0a1f18", bg2: "#14382a", panel: "rgba(255,255,255,0.06)", line: "rgba(255,255,255,0.14)", text: "#eef7f0", muted: "#a9c6b4", accent: "#ffd166", accent2: "#7bd8a8" },
+    { id: "paper", label: "Paper", bg: "#faf5ea", bg2: "#f0e4cd", panel: "rgba(80,55,20,0.055)", line: "rgba(80,55,20,0.18)", text: "#2b2118", muted: "#7a6a55", accent: "#c2571b", accent2: "#177e74" }
+  ];
+  var CARD_DETAILS = [
+    { id: "names", label: "Names only", hint: "Big and bold" },
+    { id: "meanings", label: "With meanings", hint: "Meaning + origin" },
+    { id: "full", label: "Full compare", hint: "Say-it + world forms" }
+  ];
+  /* How many names fit legibly per format × detail. Anything beyond is
+     counted on the card as "+N more" — never silently dropped. */
+  var CARD_CAPACITY = {
+    square: { names: 24, meanings: 8, full: 4 },
+    portrait: { names: 24, meanings: 9, full: 6 },
+    story: { names: 30, meanings: 12, full: 8 },
+    wide: { names: 12, meanings: 6, full: 4 }
+  };
+  function cardFormat(id) { return CARD_FORMATS.filter(function (f) { return f.id === id; })[0] || CARD_FORMATS[0]; }
+  function cardTheme(id) { return CARD_THEMES.filter(function (t) { return t.id === id; })[0] || CARD_THEMES[0]; }
+  function planShortlistCard(count, formatId, detailId) {
+    var format = cardFormat(formatId);
+    var detail = CARD_DETAILS.some(function (d) { return d.id === detailId; }) ? detailId : "meanings";
+    var capacity = CARD_CAPACITY[format.id][detail];
+    var shown = Math.max(0, Math.min(count || 0, capacity));
+    var columns;
+    if (format.id === "wide") columns = Math.min(shown || 1, detail === "names" ? 6 : detail === "meanings" ? 3 : 4);
+    else if (detail === "names") columns = shown <= 5 ? 1 : shown <= 12 ? 2 : 3;
+    else if (detail === "meanings") columns = shown <= 3 ? 1 : shown <= 8 ? 2 : 3;
+    else columns = shown <= 2 ? 1 : 2;
+    var rows = shown ? Math.ceil(shown / columns) : 0;
+    var nameSize = detail === "names" ? [0, 68, 54, 44][columns] || 40
+      : detail === "meanings" ? [0, 58, 46, 38][columns] || 34
+      : [0, 52, 42][columns] || 38;
+    if (format.id === "wide") nameSize = Math.min(nameSize, detail === "names" ? 44 : 38);
+    return {
+      format: format, detail: detail, capacity: capacity,
+      shown: shown, hidden: Math.max(0, (count || 0) - shown),
+      columns: columns, rows: rows, nameSize: nameSize,
+      bodySize: columns >= 3 ? 23 : columns === 2 ? 26 : 29
+    };
+  }
+  /* Move a favourite one step earlier/later (card + compare order).
+     Out-of-range moves return the list unchanged. */
+  function moveFavourite(favs, name, dir) {
+    var out = (favs || []).slice();
+    var i = out.indexOf(name), j = i + (dir < 0 ? -1 : 1);
+    if (i === -1 || j < 0 || j >= out.length) return out;
+    var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    return out;
+  }
+  /* Plain-text shortlist for pasting into a chat: dataset fields only,
+     plus the share link when one is given. */
+  function shortlistText(entries, url, title) {
+    var lines = [(title || "My Name Atlas shortlist") + " (" + entries.length + " name" + (entries.length === 1 ? "" : "s") + ")", ""];
+    entries.forEach(function (n, i) {
+      lines.push((i + 1) + ". " + n.name + " (say it: " + n.say + ") — " + n.meaning);
+      lines.push("   Origin: " + n.origin);
+    });
+    if (url) { lines.push(""); lines.push("Open the shortlist: " + url); }
+    return lines.join("\n");
+  }
+
   return {
+    CARD_FORMATS: CARD_FORMATS,
+    CARD_THEMES: CARD_THEMES,
+    CARD_DETAILS: CARD_DETAILS,
+    cardFormat: cardFormat,
+    cardTheme: cardTheme,
+    planShortlistCard: planShortlistCard,
+    moveFavourite: moveFavourite,
+    shortlistText: shortlistText,
     norm: norm,
     variantsFor: variantsFor,
     linkedForms: linkedForms,

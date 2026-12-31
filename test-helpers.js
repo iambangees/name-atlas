@@ -117,4 +117,36 @@ ok(H.azNeighbours(azAll[azAll.length - 1], NAMES).next === null, 'last name has 
 const facts = H.nameFacts(get('Yusuf'), ALIASES);
 ok(facts.letters === 5 && facts.worldForms === 5 && facts.variants === 3 && facts.families.join() === 'Arabic,Hebrew', 'Yusuf facts derived: ' + JSON.stringify(facts));
 
+// share studio: card plan, reorder, text copy
+for (const f of H.CARD_FORMATS) {
+  ok(f.width > 0 && f.height > 0 && f.label && f.hint, 'card format ' + f.id);
+  for (const d of H.CARD_DETAILS) {
+    const p = H.planShortlistCard(100, f.id, d.id);
+    ok(p.shown === p.capacity && p.hidden === 100 - p.capacity, f.id + '/' + d.id + ' overflow counted, not dropped');
+    ok(p.columns >= 1 && p.rows === Math.ceil(p.shown / p.columns), f.id + '/' + d.id + ' grid math');
+    ok(p.nameSize >= 26 && p.bodySize >= 20, f.id + '/' + d.id + ' legible sizes');
+    const one = H.planShortlistCard(1, f.id, d.id);
+    ok(one.shown === 1 && one.hidden === 0 && one.rows === 1, f.id + '/' + d.id + ' single name fits');
+  }
+}
+for (const t of H.CARD_THEMES) ok(t.bg && t.text && t.accent && t.muted, 'card theme ' + t.id);
+ok(H.CARD_THEMES.length === 4 && H.CARD_FORMATS.length === 4 && H.CARD_DETAILS.length === 3, 'studio options depth 4x4x3');
+ok(H.planShortlistCard(3, 'bogus', 'bogus').format.id === 'square', 'unknown format falls back');
+ok(H.planShortlistCard(3, 'square', 'bogus').detail === 'meanings', 'unknown detail falls back');
+ok(H.planShortlistCard(0, 'square', 'names').shown === 0, 'empty shortlist plan');
+ok(H.planShortlistCard(24, 'square', 'names').hidden === 0, '24 names fit square names-only');
+ok(H.planShortlistCard(5, 'square', 'full').hidden === 1, '5th full-compare name counted as +1');
+ok(H.planShortlistCard(8, 'story', 'full').hidden === 0, 'story fits 8 full');
+assert.deepStrictEqual(H.moveFavourite(['Ada', 'Ben', 'Cleo'], 'Ben', -1), ['Ben', 'Ada', 'Cleo']); n++;
+assert.deepStrictEqual(H.moveFavourite(['Ada', 'Ben', 'Cleo'], 'Ben', 1), ['Ada', 'Cleo', 'Ben']); n++;
+assert.deepStrictEqual(H.moveFavourite(['Ada', 'Ben'], 'Ada', -1), ['Ada', 'Ben']); n++;
+assert.deepStrictEqual(H.moveFavourite(['Ada', 'Ben'], 'Ben', 1), ['Ada', 'Ben']); n++;
+assert.deepStrictEqual(H.moveFavourite(['Ada'], 'Nope', 1), ['Ada']); n++;
+const txtEntries = [get('Ngozi'), get('Yusuf')];
+const txt = H.shortlistText(txtEntries, 'https://example.test/?shortlist=Ngozi,Yusuf', 'Baby names');
+ok(txt.startsWith('Baby names (2 names)'), 'text title + count');
+ok(txt.includes('1. Ngozi (say it: ' + get('Ngozi').say + ') — ' + get('Ngozi').meaning), 'text carries sourced meaning verbatim');
+ok(txt.includes('Origin: ' + get('Yusuf').origin) && txt.includes('https://example.test/?shortlist=Ngozi,Yusuf'), 'text origin + link');
+ok(!H.shortlistText(txtEntries, null).includes('Open the shortlist'), 'no link line without url');
+
 console.log(`Name Atlas helper tests passed (${n} assertions, ${NAMES.length} names, ${fc.length} origin families)`);

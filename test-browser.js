@@ -89,6 +89,61 @@ await page.reload({waitUntil:'networkidle0'});await new Promise(r=>setTimeout(r,
 m=await page.evaluate(()=>({pressed:document.querySelector('#lensRow [aria-pressed="true"]').dataset.lens,text:document.body.innerText}));
 assert(m.pressed==='roots','lens persists across reload: '+m.pressed);
 assert(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(m.text),'emoji DOM after name-page depth');
+// Share studio: card styles/formats/detail, overflow honesty, reorder, text, print, download
+await page.goto(`http://127.0.0.1:${port}/?shortlist=Ngozi,Abubakar,Yusuf,Ada,John,Layla`,{waitUntil:'networkidle0'});await new Promise(r=>setTimeout(r,500));
+m=await page.evaluate(()=>({themes:document.querySelectorAll('#themeRow [data-theme]').length,formats:document.querySelectorAll('#formatRow [data-format]').length,details:document.querySelectorAll('#detailRow [data-detail]').length,cols:document.querySelectorAll('#compare .col').length,canvas:[document.getElementById('cardPreview').width,document.getElementById('cardPreview').height],note:document.getElementById('studioNote').textContent,cap:document.getElementById('previewCap').textContent}));
+assert(m.themes===4&&m.formats===4&&m.details===3,'studio options '+JSON.stringify(m));assert(m.cols===6,'studio shortlist cols '+m.cols);
+assert(m.canvas.join('x')==='1080x1080','default square canvas '+m.canvas);assert(/All 6 names fit/.test(m.note),'all fit note: '+m.note);
+await page.click('[data-format="story"]');await page.click('[data-detail="full"]');await page.click('[data-theme="paper"]');await new Promise(r=>setTimeout(r,400));
+m=await page.evaluate(()=>{const c=document.getElementById('cardPreview');const g=c.getContext('2d');const px=g.getImageData(0,0,c.width,c.height).data;const colors=new Set();for(let i=0;i<px.length;i+=4000)colors.add(px[i]+','+px[i+1]+','+px[i+2]);return{w:c.width,h:c.height,colors:colors.size,cap:document.getElementById('previewCap').textContent,stored:JSON.parse(localStorage.getItem('name-atlas-card')||'{}')}});
+assert(m.w===1080&&m.h===1920,'story canvas '+m.w+'x'+m.h);assert(m.colors>5,'canvas painted, distinct sampled colors '+m.colors);
+assert(/Story 1080 × 1920 · Paper · Full compare/.test(m.cap),'preview caption: '+m.cap);
+assert(m.stored.format==='story'&&m.stored.detail==='full'&&m.stored.theme==='paper','studio prefs persisted '+JSON.stringify(m.stored));
+// Overflow is counted on the card + note, never silently dropped
+await page.click('[data-format="square"]');await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>document.getElementById('studioNote').textContent);
+assert(/\+2 names won't fit/.test(m),'overflow note: '+m);
+await page.click('[data-detail="names"]');await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>document.getElementById('studioNote').textContent);
+assert(/All 6 names fit/.test(m),'names-only fits all: '+m);
+// Title edits redraw + persist
+await page.evaluate(()=>{const t=document.getElementById('cardTitle');t.value='Our baby name shortlist';t.dispatchEvent(new Event('input',{bubbles:true}))});await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>({stored:JSON.parse(localStorage.getItem('name-atlas-card')||'{}').title,printTitle:document.getElementById('printTitle').textContent}));
+assert(m.stored==='Our baby name shortlist'&&m.printTitle==='Our baby name shortlist','title persists + print head '+JSON.stringify(m));
+// Reorder: move first name later, order + storage follow
+const headsBefore=await page.evaluate(()=>[...document.querySelectorAll('#compare h3')].map(e=>e.textContent));
+await page.evaluate(()=>document.querySelector('#compare [data-move="1"]').click());await new Promise(r=>setTimeout(r,300));
+m=await page.evaluate(()=>({heads:[...document.querySelectorAll('#compare h3')].map(e=>e.textContent),stored:JSON.parse(localStorage.getItem('name-atlas-favourites')||'[]')}));
+assert(m.heads[0]===headsBefore[1]&&m.heads[1]===headsBefore[0],'reorder swaps first two: '+m.heads);
+assert(m.stored.join()===m.heads.join(),'reorder persisted: '+m.stored);
+// Copy as text carries sourced meaning + link
+await page.evaluate(()=>{window.__copied='';navigator.clipboard.writeText=t=>{window.__copied=t;return Promise.resolve()}});
+await page.click('#btnCopyText');await new Promise(r=>setTimeout(r,400));
+m=await page.evaluate(()=>({clip:window.__copied,btn:document.getElementById('btnCopyTextTxt').textContent}));
+assert(/Our baby name shortlist \(6 names\)/.test(m.clip)&&/say it:/.test(m.clip)&&/shortlist=/.test(m.clip),'text copy content: '+m.clip.slice(0,160));
+assert(m.btn==='Copied','copy feedback '+m.btn);
+// Print view: only the shortlist, no studio chrome
+await page.emulateMediaType('print');await new Promise(r=>setTimeout(r,200));
+m=await page.evaluate(()=>({discover:getComputedStyle(document.getElementById('discover')).display,shortlist:getComputedStyle(document.getElementById('shortlist')).display,studio:getComputedStyle(document.getElementById('shareStudio')).display,head:getComputedStyle(document.querySelector('.print-head')).display,sub:document.getElementById('printSub').textContent}));
+assert(m.discover==='none'&&m.shortlist==='block'&&m.studio==='none'&&m.head==='block','print layout '+JSON.stringify(m));
+assert(/shortlist=/.test(m.sub),'print sub carries link: '+m.sub);
+await page.emulateMediaType('screen');
+// Download produces a real PNG file
+const dlDir=fs.mkdtempSync(path.join(require('os').tmpdir(),'atlas-dl-'));
+const cdp=await page.createCDPSession();await cdp.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath:dlDir});
+await page.click('[data-theme="midnight"]');await page.click('[data-detail="meanings"]');await new Promise(r=>setTimeout(r,300));
+await page.click('#btnDownloadCard');await new Promise(r=>setTimeout(r,1200));
+const dlFiles=fs.readdirSync(dlDir).filter(f=>f.endsWith('.png'));
+assert(dlFiles.length===1,'downloaded png: '+dlFiles);
+const pngHead=fs.readFileSync(path.join(dlDir,dlFiles[0])).subarray(0,8);
+assert(pngHead[0]===0x89&&pngHead[1]===0x50&&pngHead[2]===0x4e&&pngHead[3]===0x47,'PNG signature');
+assert(fs.statSync(path.join(dlDir,dlFiles[0])).size>20000,'PNG has real content, bytes '+fs.statSync(path.join(dlDir,dlFiles[0])).size);
+m=await page.evaluate(()=>document.body.innerText);
+assert(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/u.test(m),'emoji DOM after share studio');
+await page.evaluate(()=>document.getElementById('shareStudio').scrollIntoView());await new Promise(r=>setTimeout(r,500));
+await (await page.$('#shareStudio')).screenshot({path:path.join(__dirname,'share-studio-screenshot.png')});
+// Restore a clean lens state for the screenshots below
+await page.evaluate(()=>{localStorage.removeItem('name-atlas-lens');show('Yusuf')});await new Promise(r=>setTimeout(r,400));
 // Screenshot the deepened name page (Yusuf: variants + linked form + siblings)
 await page.evaluate(()=>{show('Yusuf');document.getElementById('card').scrollIntoView()});await new Promise(r=>setTimeout(r,600));
 await (await page.$('#card')).screenshot({path:path.join(__dirname,'namepage-screenshot.png')});
